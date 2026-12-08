@@ -28,7 +28,7 @@ class DashboardAPIController extends AppBaseController
         $today = Carbon::today();
 
         $data['today_sales'] = (float) Sale::gst()->where('date', $today)->sum('grand_total');
-        $data['today_purchases'] = (float) Purchase::where('date', $today)->sum('grand_total');
+        $data['today_purchases'] = (float) Purchase::gst()->where('date', $today)->sum('grand_total');
         $data['today_sale_return'] = (float) $this->gstSaleReturns()->where('date', $today)->sum('grand_total');
         $data['today_purchase_return'] = (float) PurchaseReturn::where('date', $today)->sum('grand_total');
         $data['today_sales_received_count'] = (float) $this->gstSalePayments()->where('payment_date', $today)->sum('amount');
@@ -44,7 +44,7 @@ class DashboardAPIController extends AppBaseController
         $data['all_sales_count'] = (float) Sale::gst()->sum('grand_total');
         $data['all_sale_return_count'] = (float) $this->gstSaleReturns()->sum('grand_total');
         $data['all_purchase_return_count'] = (float) PurchaseReturn::sum('grand_total');
-        $data['all_purchases_count'] = (float) Purchase::sum('grand_total') - $data['all_purchase_return_count'];
+        $data['all_purchases_count'] = (float) Purchase::gst()->sum('grand_total') - $data['all_purchase_return_count'];
         $data['all_sales_received_count'] = (float) $this->gstSalePayments()->sum('amount');
         $data['all_expense_count'] = (float) Expense::sum('amount');
 
@@ -52,7 +52,7 @@ class DashboardAPIController extends AppBaseController
     }
 
     /**
-     * Non-GST sales totals, shown in their own dashboard row.
+     * Non-GST sales and purchase totals, shown in their own dashboard rows.
      */
     public function getNonGstSalesCounts(): JsonResponse
     {
@@ -66,6 +66,8 @@ class DashboardAPIController extends AppBaseController
             'all_received' => (float) $nonGstPayments()->sum('amount'),
             'today_received' => (float) $nonGstPayments()->where('payment_date', $today)->sum('amount'),
             'all_returns' => (float) $nonGstReturns()->sum('grand_total'),
+            'all_purchases' => (float) Purchase::nonGst()->sum('grand_total'),
+            'today_purchases' => (float) Purchase::nonGst()->where('date', $today)->sum('grand_total'),
         ];
 
         return $this->sendResponse($data, 'Non-GST Sales Count Retrieved Successfully');
@@ -144,7 +146,7 @@ class DashboardAPIController extends AppBaseController
             return $sales->has($week) ? $sales->get($week)->grand_total : 0;
         }, iterator_to_array($period));
 
-        $purchases = Purchase::whereBetween('date', [$day['days'][0], $day['days'][6]])
+        $purchases = Purchase::gst()->whereBetween('date', [$day['days'][0], $day['days'][6]])
             ->orderBy('date', 'desc')
             ->groupBy('date')
             ->get([

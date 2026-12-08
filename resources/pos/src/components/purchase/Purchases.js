@@ -32,6 +32,7 @@ const Product = (props) => {
         frontSetting,
         fetchFrontSetting,
         allConfigData,
+        nonGst = false,
     } = props;
     const [deleteModel, setDeleteModel] = useState(false);
     const [isDelete, setIsDelete] = useState(null);
@@ -54,7 +55,7 @@ const Product = (props) => {
     const onChange = (filter) => {
         fetchAllSuppliers();
         fetchAllWarehouses();
-        fetchPurchases(filter, true);
+        fetchPurchases(filter, true, nonGst);
     };
 
     const goToEditProduct = (item) => {
@@ -327,7 +328,7 @@ const Product = (props) => {
     return (
         <MasterLayout>
             <TopProgressBar />
-            <TabTitle title={placeholderText("purchases.title")} />
+            <TabTitle title={placeholderText(nonGst ? "non-gst-purchases.title" : "purchases.title")} />
             <div className="purchases_table">
                 <ReactDataTable
                     columns={columns}
@@ -335,9 +336,9 @@ const Product = (props) => {
                     onChange={onChange}
                     isLoading={isLoading}
                     isShowDateRangeField
-                    ButtonValue={getFormattedMessage("purchase.create.title")}
+                    ButtonValue={getFormattedMessage(nonGst ? "non-gst-purchases.create.title" : "purchase.create.title")}
                     totalRows={totalRecord}
-                    to="#/app/purchases/create"
+                    to={nonGst ? "#/app/non-gst-purchases/create" : "#/app/purchases/create"}
                     isShowFilterField
                     isStatus
                 />

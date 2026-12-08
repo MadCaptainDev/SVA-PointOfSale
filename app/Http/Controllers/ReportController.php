@@ -151,7 +151,7 @@ public function hsnSalesReturnReport(Request $request)
                     sub_total
                 FROM purchase_items
             ) items ON items.purchase_id = p.id
-            WHERE p.date BETWEEN ? AND ?
+            WHERE p.date BETWEEN ? AND ? AND p.is_gst = 1
             GROUP BY 
                 s.name, 
                 p.date,
@@ -431,7 +431,7 @@ public function hsnPurchaseReport(Request $request)
         FROM purchase_items pi
         JOIN purchases pu ON pi.purchase_id = pu.id
         JOIN products p ON pi.product_id = p.id
-        WHERE pu.date BETWEEN ? AND ?
+        WHERE pu.date BETWEEN ? AND ? AND pu.is_gst = 1
         GROUP BY p.hsn_code, p.name, pi.tax_value
         ORDER BY p.hsn_code ASC, p.name ASC
     ", [$startDate, $endDate]);
@@ -502,7 +502,7 @@ public function gstrSummaryReport(Request $request)
                    items.tax_value AS tax_rate
             FROM purchase_items items
             JOIN purchases p ON items.purchase_id = p.id
-            WHERE p.date BETWEEN ? AND ?
+            WHERE p.date BETWEEN ? AND ? AND p.is_gst = 1
         ) purchase
 
         UNION ALL

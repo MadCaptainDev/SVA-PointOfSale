@@ -12,7 +12,7 @@ import { getFormattedMessage } from "../../shared/sharedMethod";
 import { setSavingButton } from "./saveButtonAction";
 
 export const fetchPurchases =
-    (filter = {}, isLoading = true) =>
+    (filter = {}, isLoading = true, nonGst = false) =>
     async (dispatch) => {
         if (isLoading) {
             dispatch(setLoading(true));
@@ -27,6 +27,9 @@ export const fetchPurchases =
                 filter.created_at)
         ) {
             url += requestParam(filter, null, null, null, url);
+        }
+        if (nonGst) {
+            url += (url.includes("?") ? "&" : "?") + "non_gst=1";
         }
         apiConfig
             .get(url)
@@ -103,7 +106,7 @@ export const addPurchase = (purchase, navigate) => async (dispatch) => {
                     ),
                 })
             );
-            navigate("/app/purchases");
+            navigate(purchase.is_gst === false ? "/app/non-gst-purchases" : "/app/purchases");
             dispatch(addInToTotalRecord(1));
             dispatch(setSavingButton(false));
         })
@@ -121,7 +124,7 @@ export const editPurchase =
         apiConfig
             .put(apiBaseURL.PURCHASES + "/" + purchaseId, purchase)
             .then((response) => {
-                navigate("/app/purchases");
+                navigate(purchase.is_gst === false ? "/app/non-gst-purchases" : "/app/purchases");
                 dispatch(
                     addToast({
                         text: getFormattedMessage(

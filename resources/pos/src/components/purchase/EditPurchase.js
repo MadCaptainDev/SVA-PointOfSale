@@ -67,12 +67,14 @@ const EditPurchase = ( props ) => {
             value: statusDefaultValue[ 0 ] && statusDefaultValue[ 0 ].id
         },
         tax_amount: purchases.attributes.tax_amount,
+        is_gst: purchases.attributes.is_gst !== false,
     };
+    const listPath = itemsValue && itemsValue.is_gst === false ? '/app/non-gst-purchases' : '/app/purchases';
 
     return (
         <MasterLayout>
             <TopProgressBar />
-            <HeaderTitle title={getFormattedMessage( 'purchase.edit.title' )} to='/app/purchases' />
+            <HeaderTitle title={getFormattedMessage( 'purchase.edit.title' )} to={listPath} />
             {isLoading ? <Spinner /> :
                 <PurchaseForm singlePurchase={itemsValue} id={id} warehouses={warehouses} suppliers={suppliers} />}
         </MasterLayout>

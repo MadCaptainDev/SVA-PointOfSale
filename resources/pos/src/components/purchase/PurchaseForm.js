@@ -28,7 +28,8 @@ const PurchaseForm = ( props ) => {
         warehouses,
         suppliers,
         fetchAllProducts,
-        products, frontSetting, allConfigData
+        products, frontSetting, allConfigData,
+        defaultNonGst = false
     } = props;
     const navigate = useNavigate();
     const dispatch = useDispatch();
@@ -39,6 +40,9 @@ const PurchaseForm = ( props ) => {
     const [ subTotal, setSubTotal ] = useState( '' );
     const [ updateProducts, setUpdateProducts ] = useState( [] );
     const [ quantity, setQuantity ] = useState( 0 );
+    // GST purchase (default) or Non-GST purchase. Non-GST purchases carry no item or order tax.
+    // The type is chosen when adding and stays fixed when editing.
+    const [ isGst, setIsGst ] = useState( singlePurchase ? singlePurchase.is_gst !== false : !defaultNonGst );
 
     const [ purchaseValue, setPurchaseValue ] = useState( {
         date: singlePurchase ? moment( singlePurchase.date ).toDate() : new Date(),
@@ -67,6 +71,29 @@ const PurchaseForm = ( props ) => {
     useEffect( () => {
         setUpdateProducts( updateProducts );
     }, [ updateProducts, quantity, newCost, newDiscount, newTax, subTotal, newPurchaseUnit ] );
+
+    // Non-GST: set every item's tax to 0 (remembering it), and give it back when switched to GST.
+    useEffect( () => {
+        const needsChange = updateProducts.some( ( item ) => isGst
+            ? item.gst_tax_value !== undefined
+            : Number( item.tax_value ) !== 0 );
+        if ( !needsChange ) {
+            return;
+        }
+        setUpdateProducts( updateProducts.map( ( item ) => {
+            if ( isGst && item.gst_tax_value !== undefined ) {
+                const { gst_tax_value, ...rest } = item;
+                return { ...rest, tax_value: gst_tax_value };
+            }
+            if ( !isGst && Number( item.tax_value ) !== 0 ) {
+                return { ...item, gst_tax_value: item.tax_value, tax_value: 0, tax_amount: 0 };
+            }
+            return item;
+        } ) );
+    }, [ isGst, updateProducts ] );
+
+    // Values used for totals: a Non-GST purchase has no order tax.
+    const totalValues = isGst ? purchaseValue : { ...purchaseValue, tax_rate: 0 };
 
     useEffect( () => {
         updateProducts.length >= 1 ? dispatch( { type: 'DISABLE_OPTION', payload: true } ) : dispatch( { type: 'DISABLE_OPTION', payload: false } )
@@ -193,11 +220,12 @@ const PurchaseForm = ( props ) => {
             warehouse_id: prepareData.warehouse_id.value ? prepareData.warehouse_id.value : prepareData.warehouse_id,
             supplier_id: prepareData.supplier_id.value ? prepareData.supplier_id.value : prepareData.supplier_id,
             discount: prepareData.discount,
-            tax_rate: prepareData.tax_rate,
-            tax_amount: calculateCartTotalTaxAmount( updateProducts, purchaseValue ),
+            tax_rate: isGst ? prepareData.tax_rate : 0,
+            tax_amount: calculateCartTotalTaxAmount( updateProducts, totalValues ),
             purchase_items: updateProducts,
             shipping: prepareData.shipping,
-            grand_total: calculateCartTotalAmount( updateProducts, purchaseValue ),
+            grand_total: calculateCartTotalAmount( updateProducts, totalValues ),
+            is_gst: isGst,
             received_amount: '',
             paid_amount: '',
             payment_type: 0,
@@ -240,6 +268,28 @@ const PurchaseForm = ( props ) => {
             <div className='card-body'>
                 {/*<Form>*/}
                 <div className='row'>
+                    <div className='col-12 mb-4'>
+                        <label className='form-label'>
+                            {getFormattedMessage( 'purchase.type.label' )}:
+                        </label>
+                        <div className='d-flex flex-wrap gap-2'>
+                            <button type='button' disabled={!!singlePurchase}
+                                className={`btn ${isGst ? 'btn-primary' : 'btn-outline-primary'}`}
+                                onClick={() => setIsGst( true )}>
+                                {getFormattedMessage( 'purchase.type.gst' )}
+                            </button>
+                            <button type='button' disabled={!!singlePurchase}
+                                className={`btn ${!isGst ? 'btn-warning' : 'btn-outline-warning'}`}
+                                onClick={() => setIsGst( false )}>
+                                {getFormattedMessage( 'purchase.type.non-gst' )}
+                            </button>
+                        </div>
+                        {!isGst && (
+                            <div className='alert alert-warning py-2 mt-3 mb-0'>
+                                {getFormattedMessage( 'purchase.type.non-gst.notice' )}
+                            </div>
+                        )}
+                    </div>
                     <div className='col-md-4'>
                         <label className='form-label'>
                             {getFormattedMessage( 'react-data-table.date.column.label' )}:
@@ -329,10 +379,10 @@ const PurchaseForm = ( props ) => {
                         </Table>
                     </div>
                     <div className='col-12'>
-                        <ProductMainCalculation inputValues={purchaseValue} updateProducts={updateProducts}
+                        <ProductMainCalculation inputValues={totalValues} updateProducts={updateProducts}
                             frontSetting={frontSetting} allConfigData={allConfigData} />
                     </div>
-                    <div className='col-md-4 mb-5'>
+                    {isGst && <div className='col-md-4 mb-5'>
                         <label className='form-label'>
                             {getFormattedMessage( 'purchase.input.order-tax.label' )}:
                         </label>
@@ -349,7 +399,7 @@ const PurchaseForm = ( props ) => {
                             <InputGroup.Text>%</InputGroup.Text>
                         </InputGroup>
                         <span className='text-danger d-block fw-400 fs-small mt-2'>{errors[ 'orderTax' ] ? errors[ 'orderTax' ] : null}</span>
-                    </div>
+                    </div>}
                     <div className='col-md-4 mb-5'>
                         <label className='form-label'>
                             {getFormattedMessage( 'purchase.order-item.table.discount.column.label' )}:
@@ -403,7 +453,7 @@ const PurchaseForm = ( props ) => {
                         />
                         <span className='text-danger d-block fw-400 fs-small mt-2'>{errors[ 'notes' ] ? errors[ 'notes' ] : null}</span>
                     </div>
-                    <ModelFooter onEditRecord={singlePurchase} onSubmit={onSubmit} link='/app/purchases' />
+                    <ModelFooter onEditRecord={singlePurchase} onSubmit={onSubmit} link={isGst ? '/app/purchases' : '/app/non-gst-purchases'} />
                 </div>
                 {/*</Form>*/}
             </div>

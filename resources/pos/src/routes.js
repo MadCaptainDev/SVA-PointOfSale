@@ -323,6 +323,16 @@ export const route = [
         permission: Permissions.MANAGE_PURCHASE,
     },
     {
+        path: "non-gst-purchases",
+        ele: <Purchases nonGst key="non-gst-purchases" />,
+        permission: Permissions.MANAGE_PURCHASE,
+    },
+    {
+        path: "non-gst-purchases/create",
+        ele: <CreatePurchase nonGst key="non-gst-purchases-create" />,
+        permission: Permissions.MANAGE_PURCHASE,
+    },
+    {
         path: "purchases/edit/:id",
         ele: <EditPurchase />,
         permission: Permissions.MANAGE_PURCHASE,

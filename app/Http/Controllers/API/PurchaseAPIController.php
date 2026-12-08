@@ -42,6 +42,9 @@ class PurchaseAPIController extends AppBaseController
         $supplier = (Supplier::where('name', 'LIKE', "%$search%")->get()->count() != 0);
         $warehouse = (Warehouse::where('name', 'LIKE', "%$search%")->get()->count() != 0);
         $purchases = $this->purchaseRepository;
+        // Purchases list shows GST purchases; the Non-GST Purchases list passes non_gst=1.
+        $isGst = ! $request->boolean('non_gst');
+        $purchases->scopeQuery(fn ($query) => $query->where('is_gst', $isGst));
         if ($supplier || $warehouse) {
             $purchases->whereHas('supplier', function (Builder $q) use ($search, $supplier) {
                 if ($supplier) {
@@ -174,6 +177,7 @@ class PurchaseAPIController extends AppBaseController
     {
         $perPage = getPageSize($request);
         $productId = $request->get('product_id');
+        $this->purchaseRepository->scopeQuery(fn ($query) => $query->where('is_gst', true));
         $purchases = $this->purchaseRepository->whereHas('purchaseItems', function ($q) use ($productId) {
             $q->where('product_id', '=', $productId);
         })->with(['purchaseItems.product', 'supplier']);
