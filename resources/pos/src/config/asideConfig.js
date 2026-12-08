@@ -165,6 +165,7 @@ export default [
         permission: Permissions.MANAGE_PURCHASE,
         subPath: {
             purchasesSubPath: "/app/purchases",
+            nonGstPurchasesSubPath: "/app/non-gst-purchases",
             purchaseReturnSubPath: "/app/purchase-return",
         },
         subMenu: [
@@ -173,6 +174,14 @@ export default [
                 name: "purchases",
                 fontIcon: <FontAwesomeIcon icon={faReceipt} />,
                 to: "/app/purchases",
+                class: "d-flex",
+                permission: Permissions.MANAGE_PURCHASE,
+            },
+            {
+                title: "non-gst-purchases.title",
+                name: "non-gst purchases",
+                fontIcon: <FontAwesomeIcon icon={faReceipt} />,
+                to: "/app/non-gst-purchases",
                 class: "d-flex",
                 permission: Permissions.MANAGE_PURCHASE,
             },

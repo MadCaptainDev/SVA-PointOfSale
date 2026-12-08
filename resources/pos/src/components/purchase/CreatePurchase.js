@@ -10,7 +10,7 @@ import {addPurchase} from '../../store/action/purchaseAction';
 import {getFormattedMessage} from "../../shared/sharedMethod";
 
 const CreatePurchase = (props) => {
-    const {addPurchase, warehouses, fetchAllWarehouses, fetchAllSuppliers, suppliers} = props;
+    const {addPurchase, warehouses, fetchAllWarehouses, fetchAllSuppliers, suppliers, nonGst = false} = props;
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -24,9 +24,10 @@ const CreatePurchase = (props) => {
 
     return (
         <MasterLayout>
-            <HeaderTitle title={getFormattedMessage("purchase.create.title")} to='/app/purchases'/>
+            <HeaderTitle title={getFormattedMessage(nonGst ? "non-gst-purchases.create.title" : "purchase.create.title")}
+                         to={nonGst ? '/app/non-gst-purchases' : '/app/purchases'}/>
             <PurchaseForm addPurchaseData={addPurchaseData} warehouses={warehouses}
-                          suppliers={suppliers}/>
+                          suppliers={suppliers} defaultNonGst={nonGst}/>
         </MasterLayout>
     );
 };

@@ -91,6 +91,7 @@ class Purchase extends BaseModel implements HasMedia, JsonResourceful
         'notes',
         'status',
         'reference_code',
+        'is_gst',
     ];
 
     public static $rules = [
@@ -108,6 +109,7 @@ class Purchase extends BaseModel implements HasMedia, JsonResourceful
         'notes' => 'nullable',
         'status' => 'integer|required',
         'reference_code' => 'nullable',
+        'is_gst' => 'nullable|boolean',
     ];
 
     public $casts = [
@@ -119,6 +121,7 @@ class Purchase extends BaseModel implements HasMedia, JsonResourceful
         'grand_total' => 'double',
         'received_amount' => 'double',
         'paid_amount' => 'double',
+        'is_gst' => 'boolean',
     ];
 
     public function getPurchasePdfUrlAttribute(): string
@@ -152,6 +155,40 @@ class Purchase extends BaseModel implements HasMedia, JsonResourceful
 
     const ORDERED = 3;
 
+    // Reference prefix for Non-GST purchases (own number series: NGP_0001, NGP_0002, ...)
+    const NON_GST_PREFIX = 'NGP_';
+
+    /**
+     * Purchases billed with GST. Use this wherever GST purchases are listed, totalled or reported.
+     */
+    public function scopeGst($query)
+    {
+        return $query->where($this->getTable().'.is_gst', true);
+    }
+
+    /**
+     * Purchases billed without GST (kept separate from GST purchases).
+     */
+    public function scopeNonGst($query)
+    {
+        return $query->where($this->getTable().'.is_gst', false);
+    }
+
+    /**
+     * Next reference code in the Non-GST purchase series.
+     */
+    public static function nextNonGstReference(): string
+    {
+        $last = static::nonGst()
+            ->where('reference_code', 'LIKE', self::NON_GST_PREFIX.'%')
+            ->lockForUpdate()
+            ->orderByDesc('id')
+            ->value('reference_code');
+        $number = $last ? ((int) substr($last, strlen(self::NON_GST_PREFIX))) + 1 : 1;
+
+        return self::NON_GST_PREFIX.str_pad($number, 4, '0', STR_PAD_LEFT);
+    }
+
     public function prepareLinks(): array
     {
         return [
@@ -163,6 +200,7 @@ class Purchase extends BaseModel implements HasMedia, JsonResourceful
     {
         $fields = [
             'date' => $this->date,
+            'is_gst' => $this->is_gst,
             'supplier_id' => $this->supplier_id,
             'supplier_name' => $this->supplier->name,
             'warehouse_id' => $this->warehouse_id,
