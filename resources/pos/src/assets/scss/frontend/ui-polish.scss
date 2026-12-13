@@ -1,0 +1,124 @@
+// UI polish: light, subtle motion and small clarity fixes for every screen.
+// CSS only (no JS, no new packages). Every animation is short (120-250 ms)
+// and is switched off for users who ask their system for reduced motion.
+
+$ui-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+@keyframes ui-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes ui-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+// Page content fades in gently when a screen opens.
+.content > .d-flex > .container-fluid > * {
+    animation: ui-fade-up 0.22s $ui-ease both;
+}
+
+// Dashboard / report summary cards: same height in a row, soft lift on hover.
+.widget > div {
+    height: calc(100% - 1.5rem);
+    transition: transform 0.18s $ui-ease, box-shadow 0.18s $ui-ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(17, 24, 39, 0.14) !important;
+    }
+}
+
+.widget-icon {
+    transition: transform 0.18s $ui-ease;
+}
+
+.widget > div:hover .widget-icon {
+    transform: scale(1.06);
+}
+
+// Buttons: smooth colour change and a small "press" feel.
+.btn {
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+        color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+
+    &:active:not(:disabled):not(.disabled) {
+        transform: scale(0.97);
+    }
+}
+
+// Inputs: clear, animated focus ring so staff can see where they are typing.
+.form-control,
+.form-select {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+        border-color: #6571ff;
+        box-shadow: 0 0 0 3px rgba(101, 113, 255, 0.18);
+    }
+}
+
+// Tables: highlight the row under the pointer so lines are easy to follow.
+.table tbody tr {
+    transition: background-color 0.12s ease;
+
+    &:hover > * {
+        background-color: rgba(101, 113, 255, 0.06);
+    }
+}
+
+// Sidebar menu: smooth hover colour and a small nudge on the active item.
+.pro-sidebar .pro-menu .pro-menu-item > .pro-inner-item {
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    .pro-item-content {
+        transition: transform 0.15s $ui-ease;
+    }
+
+    &:hover .pro-item-content {
+        transform: translateX(3px);
+    }
+}
+
+// Pop-ups open with a soft rise instead of a hard jump.
+.modal.show .modal-dialog {
+    animation: ui-pop-in 0.22s $ui-ease both;
+}
+
+.modal-content {
+    border-radius: 0.875rem;
+    box-shadow: 0 20px 48px rgba(17, 24, 39, 0.18);
+}
+
+// Dropdown menus (profile, actions) fade in.
+.dropdown-menu.show {
+    animation: ui-fade-up 0.15s $ui-ease both;
+}
+
+// Toast / notification messages: rounder corners to match cards.
+.Toastify__toast {
+    border-radius: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
