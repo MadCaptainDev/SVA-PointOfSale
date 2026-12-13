@@ -10,10 +10,10 @@ export const preparePurchaseProductArray = (products, isBarcode) => {
             short_name: product.attributes.purchase_unit_name?.short_name,
             product_unit: product.attributes.product_unit,
             product_id: product.id,
-            // 🛠️ Use min_price instead of product_cost
             product_cost: product.attributes.product_cost,
             net_unit_cost: product.attributes.product_cost,
-            fix_net_unit: product.attributes.min_price,
+            // Unit cost used by every cart calculation. Products have no min_price, so it must be product_cost.
+            fix_net_unit: product.attributes.product_cost,
             tax_type: product.attributes.tax_type ? product.attributes.tax_type : 1,
             tax_value: product.attributes.order_tax ? product.attributes.order_tax : 0.00,
             tax_amount: 0.00,
