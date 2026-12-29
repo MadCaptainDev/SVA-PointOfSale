@@ -47,8 +47,11 @@ class SaleAPIController extends AppBaseController
         $sales = $this->saleRepository;
         // Sales list shows GST sales; the Non-GST Sales list passes non_gst=1.
         $isGst = !$request->boolean('non_gst');
-        $sales->scopeQuery(fn ($query) => $query->where('is_gst', $isGst));
-        if ($customer || $warehouse) {
+        // Load each row's customer, warehouse, items and paid total in a few queries, not several per row.
+        $sales->scopeQuery(fn ($query) => $query->where('is_gst', $isGst)
+            ->with(['customer', 'warehouse', 'saleItems'])->withSum('payments', 'amount'));
+        // An empty search matches every customer and warehouse, so it needs no filter.
+        if ($search !== '' && ($customer || $warehouse)) {
             $sales->whereHas('customer', function (Builder $q) use ($search, $customer) {
                 if ($customer) {
                     $q->where('name', 'LIKE', "%$search%");

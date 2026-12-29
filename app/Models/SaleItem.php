@@ -100,12 +100,14 @@ class SaleItem extends BaseModel implements JsonResourceful
 
     public function getSaleUnitAttribute($value): array
     {
-        $saleUnit = Unit::whereId($value)->first();
-        if ($saleUnit) {
-            return $saleUnit->toArray();
+        // Units rarely change; look each one up once per request instead of once per item.
+        static $units = [];
+        if (! array_key_exists($value, $units)) {
+            $saleUnit = Unit::whereId($value)->first();
+            $units[$value] = $saleUnit ? $saleUnit->toArray() : [];
         }
 
-        return [];
+        return $units[$value];
     }
 
     public function prepareLinks(): array
