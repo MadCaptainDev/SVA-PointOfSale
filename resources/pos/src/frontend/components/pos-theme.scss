@@ -1,0 +1,433 @@
+// New billing screen look (design: "SVA POS new design", Billing artboard).
+// Scoped to .pos-v2 so nothing outside the billing screen changes.
+// Motion: transform/opacity only, short, and off for reduced-motion users.
+
+$v2-ink: #0f172a;
+$v2-muted: #475569;
+$v2-line: #e2e8f0;
+$v2-bg: #f1f5f9;
+$v2-brand: #4f46e5;
+$v2-brand-dark: #3730a3;
+$v2-brand-soft: #eef2ff;
+$v2-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+@keyframes v2-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes v2-row-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.pos-screen.pos-v2 {
+    --bg: #{$v2-bg};
+    --text-dark: #{$v2-ink};
+    --text-muted: #{$v2-muted};
+    --border-light: #{$v2-line};
+    --brand: #{$v2-brand};
+    --brand2: #{$v2-brand};
+    --brand-gradient: #{$v2-brand};
+    color: $v2-ink;
+
+    // ---------- Top bar ----------
+    .topbar {
+        background: #fff;
+        border: 1px solid $v2-line;
+        border-radius: 16px;
+        padding: 14px 20px;
+        margin-bottom: 20px;
+    }
+
+    .page-title {
+        font-size: 22px;
+        letter-spacing: -0.01em;
+    }
+
+    .page-sub {
+        color: $v2-muted;
+    }
+
+    .meta-pill {
+        border-color: $v2-line;
+        color: $v2-muted;
+        min-height: 40px;
+
+        .bi {
+            color: $v2-brand;
+        }
+    }
+
+    // ---------- Cards ----------
+    .card-modern {
+        border-color: $v2-line;
+        border-radius: 18px;
+        padding: 20px;
+        animation: v2-rise 0.35s $v2-ease both;
+    }
+
+    .pos-left-scs > .card-modern:nth-child(2) {
+        animation-delay: 0.04s;
+    }
+
+    .pos-left-scs > .card-modern:nth-child(3) {
+        animation-delay: 0.08s;
+    }
+
+    .pos-right-scs > .card-modern:nth-child(2) {
+        animation-delay: 0.06s;
+    }
+
+    .card-title-label {
+        color: $v2-muted;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    // ---------- Scan / search box: the main thing on screen ----------
+    .search-bar {
+        .wrapper > div:first-child,
+        input {
+            min-height: 60px !important;
+        }
+
+        .wrapper {
+            border: 2px solid $v2-brand !important;
+            border-radius: 14px !important;
+            background: #fff !important;
+            box-shadow: 0 0 0 5px rgba(79, 70, 229, 0.12) !important;
+        }
+
+        input {
+            font-size: 17px !important;
+            color: $v2-ink !important;
+        }
+
+        .react-search-icon {
+            color: $v2-brand;
+        }
+    }
+
+    // ---------- Buttons ----------
+    .btn-modern {
+        min-height: 44px;
+        border-radius: 12px !important;
+        transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+
+    .btn-primary-m {
+        background: $v2-brand !important;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+
+        &:hover {
+            background: $v2-brand-dark !important;
+        }
+    }
+
+    .btn-ghost {
+        border-color: $v2-line !important;
+        color: #334155 !important;
+
+        &:hover {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+        }
+    }
+
+    // Bill type: one segmented control.
+    .bill-type-toggle {
+        background: $v2-bg;
+        border-radius: 14px;
+        padding: 4px;
+        gap: 4px !important;
+
+        .btn-modern {
+            min-height: 44px;
+        }
+
+        .btn-ghost {
+            background: transparent !important;
+            border-color: transparent !important;
+        }
+    }
+
+    // ---------- Product tiles ----------
+    .product-list-block {
+        max-height: 360px;
+    }
+
+    .product-list-block__product-block {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+    }
+
+    .product-list-block .product-custom-card {
+        width: auto !important;
+        margin: 0 !important;
+        outline: 0 !important;
+        border: 1px solid $v2-line;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+        background: #fff;
+        animation: v2-rise 0.3s $v2-ease both;
+        transition: transform 0.15s $v2-ease, box-shadow 0.15s $v2-ease, border-color 0.15s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            border-color: #c7d2fe;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1) !important;
+        }
+
+        &:active {
+            transform: scale(0.98);
+        }
+
+        .card {
+            border-radius: 14px;
+            background: transparent;
+        }
+
+        .product-active {
+            box-shadow: inset 0 0 0 2px $v2-brand;
+        }
+
+        .card-img-top {
+            height: 44px !important;
+            max-height: 44px !important;
+        }
+
+        .product-title {
+            font-size: 13px !important;
+            font-weight: 600;
+            color: $v2-ink !important;
+        }
+
+        .fs-small {
+            font-size: 11px !important;
+            color: $v2-muted !important;
+        }
+
+        .custom-card-body {
+            padding: 6px 10px 10px !important;
+        }
+
+        .product-custom-card__card-badge {
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+    }
+
+    // ---------- Cart ----------
+    .table-modern {
+        thead th {
+            color: $v2-muted;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        tbody tr {
+            animation: v2-row-in 0.22s $v2-ease both;
+        }
+
+        tbody tr:hover td {
+            background: #f8faff;
+        }
+
+        tbody td {
+            border-bottom: 1px dashed $v2-line;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+    }
+
+    // Quantity: one compact - [qty] + control.
+    .pos-custom-qty {
+        display: inline-flex !important;
+        width: auto;
+        border: 1px solid $v2-line;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+
+        .counter__down,
+        .counter__up {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #fff !important;
+            color: $v2-ink !important;
+            font-size: 18px;
+            font-weight: 600;
+            box-shadow: none !important;
+            transition: background-color 0.12s ease;
+
+            &:hover {
+                background: $v2-brand-soft !important;
+                color: $v2-brand-dark !important;
+            }
+        }
+
+        input {
+            width: 48px !important;
+            height: 36px;
+            border: 0 !important;
+            border-left: 1px solid $v2-line !important;
+            border-right: 1px solid $v2-line !important;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            outline: 0;
+
+            &:focus {
+                background: $v2-brand-soft;
+            }
+        }
+    }
+
+    // Customer and warehouse pickers stack in the narrow right column.
+    .pos-right-scs .top-nav {
+        margin: 0 !important;
+        height: auto !important;
+
+        .grp-select {
+            height: auto !important;
+        }
+
+        .grp-select > * > * {
+            min-height: 52px;
+        }
+
+        .grp-select > * {
+            flex: 0 0 100%;
+            max-width: 100%;
+            width: 100%;
+        }
+
+        .grp-select > * + * {
+            margin-top: 10px;
+        }
+    }
+
+    // Category / brand chips.
+    .button-list {
+        margin-top: 14px;
+    }
+
+    .button-list .custom-btn-size {
+        min-height: 38px;
+        border-radius: 999px !important;
+        border: 1px solid $v2-line !important;
+        background: #fff !important;
+        color: #334155 !important;
+        font-weight: 600;
+
+        &.button-list__item-active {
+            background: $v2-ink !important;
+            border-color: $v2-ink !important;
+            color: #fff !important;
+        }
+    }
+
+    // Header tool icons (fullscreen, calculator, dashboard) on the white top bar.
+    .header-btn-grp > .nav-item:not(.nav-pink):not(.nav-green):not(.nav-red) {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid $v2-line;
+        background: #fff;
+        transition: background-color 0.12s ease;
+
+        &:hover {
+            background: #f8fafc;
+        }
+
+        .text-white {
+            color: #334155 !important;
+        }
+
+        .bi {
+            font-size: 18px !important;
+        }
+    }
+
+    .empty-state {
+        color: $v2-muted;
+
+        .empty-state__icon {
+            display: block;
+            font-size: 40px;
+            color: #a5b4fc;
+            margin-bottom: 10px;
+        }
+    }
+
+    // ---------- Totals and pay ----------
+    .summary-row {
+        color: $v2-muted;
+    }
+
+    .total-card {
+        background: $v2-brand;
+        border-radius: 18px;
+        box-shadow: 0 14px 30px rgba(79, 70, 229, 0.28);
+
+        .tc-amount {
+            font-size: 36px;
+            letter-spacing: -0.02em;
+        }
+    }
+
+    .pos-pay-btn {
+        min-height: 60px;
+        font-size: 18px !important;
+        border-radius: 14px !important;
+        background: #fff !important;
+        color: $v2-brand-dark !important;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+
+        &:hover {
+            filter: none;
+            background: $v2-brand-soft !important;
+        }
+    }
+
+    .action-grid .btn-modern .bi,
+    .btn-modern .bi {
+        font-size: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pos-screen.pos-v2,
+    .pos-screen.pos-v2 * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

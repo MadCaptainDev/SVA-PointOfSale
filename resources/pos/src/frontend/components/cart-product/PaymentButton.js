@@ -110,13 +110,13 @@ const PaymentButton = (props) => {
     return (
         <div style={{ display: "flex", gap: "8px" }}>
             <button type="button" className="btn-modern btn-ghost w-100 justify-content-center" onClick={holdPaymentModel}>
-                ⏸️ {getFormattedMessage("pos.hold-list-btn.title")}
+                <i className="bi bi-pause-circle" aria-hidden="true" /> {getFormattedMessage("pos.hold-list-btn.title")}
             </button>
             <button type="button" className="btn-modern btn-ghost w-100 justify-content-center" onClick={resetPaymentModel}>
-                🔄 {getFormattedMessage("date-picker.filter.reset.label")}
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true" /> {getFormattedMessage("date-picker.filter.reset.label")}
             </button>
             <button type="button" className="btn-modern btn-primary-m w-100 justify-content-center" onClick={openPaymentModel}>
-                💳 {getFormattedMessage("pos-pay-now.btn")}
+                <i className="bi bi-credit-card" aria-hidden="true" /> {getFormattedMessage("pos-pay-now.btn")}
             </button>
             {isReset && <ResetCartConfirmationModal onConfirm={onConfirm} onCancel={onCancel} itemName={getFormattedMessage("globally.detail.product")} />}
             {isHold && <HoldCartConfirmationModal onChangeInput={onChangeInput} onConfirm={onConfirmHoldList} onCancel={onCancel} itemName={getFormattedMessage("globally.detail.product")} />}

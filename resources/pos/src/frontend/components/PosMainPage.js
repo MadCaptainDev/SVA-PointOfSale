@@ -51,6 +51,7 @@ import { useNavigate } from "react-router";
 import PosCloseRegisterDetailsModel from "../../components/posRegister/PosCloseRegisterDetailsModel.js";
 import { addToast } from "../../store/action/toastAction";
 import PosRegisterModel from "../../components/posRegister/PosRegisterModel.js";
+import "./pos-theme.scss";
 
 const PosMainPage = (props) => {
     const {
@@ -371,7 +372,7 @@ const PosMainPage = (props) => {
     const lastName = userProfile?.attributes?.last_name || "";
 
     return (
-        <div className="pos-screen">
+        <div className="pos-screen pos-v2">
             <TabTitle title="POS" />
 
             {/* Hidden print blocks */}
@@ -401,11 +402,11 @@ const PosMainPage = (props) => {
                     <div className="topbar-actions">
                         {warehouseLabel && (
                             <div className="meta-pill">
-                                📍 <b>{warehouseLabel}</b>
+                                <i className="bi bi-geo-alt" aria-hidden="true" /> <b>{warehouseLabel}</b>
                             </div>
                         )}
                         <div className="meta-pill">
-                            🕐 <b>{moment().format("DD MMM YYYY, h:mm A")}</b>
+                            <i className="bi bi-clock" aria-hidden="true" /> <b>{moment().format("DD MMM YYYY, h:mm A")}</b>
                         </div>
                         <HeaderAllButton
                             holdListData={holdListData}
@@ -435,7 +436,8 @@ const PosMainPage = (props) => {
                                     onClick={() => setShowBrowse(v => !v)}
                                     title={showBrowse ? "Hide product browser" : "Show product browser"}
                                 >
-                                    {showBrowse ? "🙈 Hide Browse" : "🔍 Browse"}
+                                    <i className={`bi ${showBrowse ? "bi-x-lg" : "bi-grid-3x3-gap"}`} aria-hidden="true" />
+                                    {showBrowse ? "Hide products" : "Browse products"}
                                 </button>
                             </div>
                             <ProductSearchbar
@@ -504,7 +506,7 @@ const PosMainPage = (props) => {
                                             <tr>
                                                 <td colSpan={5} style={{ padding: 0, border: "none" }}>
                                                     <div className="empty-state">
-                                                        <span className="emoji">🛍️</span>
+                                                        <i className="bi bi-upc-scan empty-state__icon" aria-hidden="true" />
                                                         {getFormattedMessage("sale.product.table.no-data.label")}
                                                         <br />
                                                         <small>Scan a barcode or search above to begin</small>
@@ -517,6 +519,25 @@ const PosMainPage = (props) => {
                             </div>
                         </div>
 
+                        {/* Quick-action grid */}
+                        <div className="action-grid">
+                            <button className="btn-modern btn-ghost" onClick={onClickHoldModel}>
+                                <i className="bi bi-pause-circle" aria-hidden="true" /> Hold List
+                            </button>
+                            <button className="btn-modern btn-ghost" onClick={onClickDetailsModel}>
+                                <i className="bi bi-printer" aria-hidden="true" /> Register
+                            </button>
+                            <button className="btn-modern btn-ghost" onClick={handleClickCloseRegister}>
+                                <i className="bi bi-lock" aria-hidden="true" /> Close
+                            </button>
+                            <button className="btn-modern btn-ghost" onClick={() => setModalShowCustomer(true)}>
+                                <i className="bi bi-person-plus" aria-hidden="true" /> Customer
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* ── RIGHT col (col-4): order summary + payment ── */}
+                    <div className="col-lg-4 pos-right-scs">
                         {/* Customer card */}
                         <div className="card-modern">
                             <div className="card-title-label">Customer</div>
@@ -530,25 +551,6 @@ const PosMainPage = (props) => {
                             />
                         </div>
 
-                        {/* Quick-action grid */}
-                        <div className="action-grid">
-                            <button className="btn-modern btn-ghost" onClick={onClickHoldModel}>
-                                📂 Hold List
-                            </button>
-                            <button className="btn-modern btn-ghost" onClick={onClickDetailsModel}>
-                                🖨️ Register
-                            </button>
-                            <button className="btn-modern btn-ghost" onClick={handleClickCloseRegister}>
-                                🔒 Close
-                            </button>
-                            <button className="btn-modern btn-ghost" onClick={() => setModalShowCustomer(true)}>
-                                👤 Customer
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* ── RIGHT col (col-4): order summary + payment ── */}
-                    <div className="col-lg-4 pos-right-scs">
                         <div className="card-modern">
                             <div className="card-title-label">Order Summary</div>
 
