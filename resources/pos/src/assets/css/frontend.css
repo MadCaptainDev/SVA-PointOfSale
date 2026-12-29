@@ -1396,17 +1396,6 @@
   size: 72mm auto;
   margin: 0;
 }
-html, body {
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #ffffff;
-  color: #000000;
-  font-family: "Inter", system-ui, sans-serif;
-  font-size: 13px;
-  line-height: 1.4;
-  font-weight: 700;
-}
-
 .invoice-container {
   background: #fff;
   margin: 16px auto;
@@ -1422,6 +1411,11 @@ html, body {
 
 @media print {
   html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff;
+    color: #000000;
+    font-family: "Inter", system-ui, sans-serif;
     width: 72mm;
     font-size: 13px;
     line-height: 1.4;
