@@ -147,12 +147,13 @@ const ProductModal = ( props ) => {
                 const newProduct = product;
                 newProduct.product_cost = Number( netUnitCost );
                 newProduct.fix_net_unit = Number( netUnitCost );
-                newProduct.net_unit_cost = amountBeforeTax( product );
+                // Set tax and discount first, so the net cost and amounts use the new values.
                 newProduct.tax_type = taxType.value.toString();
                 newProduct.tax_value = Number( taxValue );
-                newProduct.tax_amount = taxAmountMultiply( product );
                 newProduct.discount_type = discountType.value.toString();
                 newProduct.discount_value = Number( discountValue );
+                newProduct.net_unit_cost = amountBeforeTax( product );
+                newProduct.tax_amount = taxAmountMultiply( product );
                 newProduct.discount_amount = discountAmountMultiply( product );
                 newProduct.sub_total = subTotalCount( product );
                 newProduct.purchase_unit = purchaseUnit.value ? purchaseUnit.value : purchaseUnit;

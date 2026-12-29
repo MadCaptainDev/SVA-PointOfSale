@@ -295,8 +295,9 @@ const PurchaseDetails = (props) => {
                                                                     frontSetting
                                                                         .value
                                                                         .currency_symbol,
-                                                                details.product
-                                                                    .product_cost
+                                                                details.product_cost ??
+                                                                    details.product
+                                                                        .product_cost
                                                             )}
                                                         </td>
                                                         <td>
