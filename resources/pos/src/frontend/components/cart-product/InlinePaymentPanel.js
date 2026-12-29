@@ -206,11 +206,11 @@ const InlinePaymentPanel = (props) => {
             {/* Complete Sale */}
             <button
                 type="button"
-                className="btn-modern btn-success-m w-100 justify-content-center"
+                className="btn-modern btn-success-m w-100 justify-content-center pos-pay-btn"
                 style={{ padding: "14px", fontSize: "15px" }}
                 onClick={handlePay}
             >
-                ✓ {getFormattedMessage("pos-pay-now.btn") || "Complete Sale"}
+                <i className="bi bi-check2-circle" aria-hidden="true" /> {getFormattedMessage("pos-pay-now.btn") || "Complete Sale"}
             </button>
         </div>
     );
