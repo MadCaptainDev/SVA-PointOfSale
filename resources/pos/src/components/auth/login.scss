@@ -1,0 +1,330 @@
+// Animated sign-in screen.
+// Motion uses only transform and opacity (GPU friendly, no layout work),
+// so it does not slow the page. It is turned off for people who ask their
+// system for reduced motion.
+
+$sva-primary: #6571ff;
+$sva-primary-dark: #4b55e6;
+$sva-ink: #111827;
+$sva-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+@keyframes sva-login-rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes sva-login-fade {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes sva-login-drift-1 {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(8vw, 6vh, 0) scale(1.12);
+    }
+}
+
+@keyframes sva-login-drift-2 {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-6vw, -8vh, 0) scale(1.08);
+    }
+}
+
+@keyframes sva-login-drift-3 {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(0.95);
+    }
+    50% {
+        transform: translate3d(5vw, -5vh, 0) scale(1.15);
+    }
+}
+
+@keyframes sva-login-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sva-login-shake {
+    10%,
+    90% {
+        transform: translateX(-1px);
+    }
+    30%,
+    70% {
+        transform: translateX(-4px);
+    }
+    50% {
+        transform: translateX(4px);
+    }
+}
+
+.sva-login {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: linear-gradient(135deg, #eef0ff 0%, #f7f8fc 45%, #eaf6ff 100%);
+
+    // Soft moving colour shapes behind everything.
+    &__bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    &__blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.55;
+        will-change: transform;
+
+        &--1 {
+            width: 46vmax;
+            height: 46vmax;
+            top: -16vmax;
+            left: -12vmax;
+            background: radial-gradient(circle, #8f98ff 0%, rgba(143, 152, 255, 0) 70%);
+            animation: sva-login-drift-1 18s ease-in-out infinite;
+        }
+
+        &--2 {
+            width: 40vmax;
+            height: 40vmax;
+            bottom: -18vmax;
+            right: -10vmax;
+            background: radial-gradient(circle, #5fd0ff 0%, rgba(95, 208, 255, 0) 70%);
+            animation: sva-login-drift-2 22s ease-in-out infinite;
+        }
+
+        &--3 {
+            width: 28vmax;
+            height: 28vmax;
+            top: 30%;
+            left: 35%;
+            background: radial-gradient(circle, #ffb86b 0%, rgba(255, 184, 107, 0) 70%);
+            opacity: 0.35;
+            animation: sva-login-drift-3 26s ease-in-out infinite;
+        }
+    }
+
+    // Left brand panel (wide screens only).
+    &__brand {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        color: #fff;
+        background: linear-gradient(150deg, $sva-primary 0%, $sva-primary-dark 55%, #2f3bb8 100%);
+        clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+
+        @media (min-width: 992px) {
+            display: flex;
+        }
+    }
+
+    &__brand-inner {
+        max-width: 420px;
+        animation: sva-login-fade 0.6s $sva-ease 0.1s both;
+    }
+
+    &__brand-name {
+        color: #fff;
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 1rem;
+    }
+
+    &__brand-tag {
+        font-size: 1.125rem;
+        opacity: 0.85;
+        margin: 0;
+    }
+
+    // Right side with the form.
+    &__panel {
+        position: relative;
+        z-index: 1;
+        flex: 1 1 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+    }
+
+    &__card {
+        width: 100%;
+        max-width: 440px;
+        padding: 2.25rem 2rem;
+        border-radius: 1.25rem;
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 24px 60px rgba(17, 24, 39, 0.12), 0 2px 6px rgba(17, 24, 39, 0.05);
+        animation: sva-login-rise 0.5s $sva-ease both;
+
+        @media (max-width: 575px) {
+            padding: 1.75rem 1.25rem;
+        }
+    }
+
+    // Form parts appear one after another.
+    &__logo,
+    &__title,
+    &__field,
+    &__remember,
+    &__submit {
+        animation: sva-login-fade 0.45s $sva-ease both;
+    }
+
+    &__logo {
+        margin-bottom: 1.25rem;
+        animation-delay: 0.08s;
+    }
+
+    &__title {
+        color: $sva-ink;
+        font-size: 1.6rem;
+        font-weight: 600;
+        margin-bottom: 1.75rem;
+        animation-delay: 0.14s;
+    }
+
+    &__field {
+        margin-bottom: 1.1rem;
+
+        &:nth-of-type(1) {
+            animation-delay: 0.2s;
+        }
+
+        &:nth-of-type(2) {
+            animation-delay: 0.26s;
+        }
+
+        .form-control {
+            border-radius: 0.75rem;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+            &:focus {
+                border-color: $sva-primary;
+                box-shadow: 0 0 0 4px rgba(101, 113, 255, 0.18);
+            }
+        }
+
+        .input-group .form-control {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+    }
+
+    &__eye {
+        border: 1px solid #ced4da;
+        border-left: 0;
+        border-radius: 0 0.75rem 0.75rem 0;
+        cursor: pointer;
+        transition: color 0.15s ease, background-color 0.15s ease;
+
+        &:hover {
+            color: $sva-primary;
+        }
+    }
+
+    &__caps {
+        color: #b45309;
+        font-weight: 500;
+    }
+
+    // Shake the field gently when there is an error message.
+    .text-danger:not(:empty) {
+        animation: sva-login-shake 0.35s ease both;
+    }
+
+    & &__remember {
+        display: flex;
+        font-weight: 400;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.25rem 0 1.5rem;
+        padding-left: 0;
+        cursor: pointer;
+        user-select: none;
+        animation-delay: 0.32s;
+
+        .form-check-label {
+            font-weight: 400;
+        }
+
+        .form-check-input {
+            margin: 0;
+            float: none;
+        }
+    }
+
+    &__submit {
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        animation-delay: 0.38s;
+        transition: transform 0.12s ease, box-shadow 0.2s ease, background-color 0.15s ease;
+
+        &:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(101, 113, 255, 0.35);
+        }
+
+        &:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        &:disabled {
+            opacity: 0.85;
+        }
+    }
+
+    &__spinner {
+        width: 1rem;
+        height: 1rem;
+        margin-right: 0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: sva-login-spin 0.7s linear infinite;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sva-login,
+    .sva-login * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
