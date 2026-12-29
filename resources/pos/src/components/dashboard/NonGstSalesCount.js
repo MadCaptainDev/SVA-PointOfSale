@@ -8,6 +8,7 @@ import {
     faCalendarDay,
     faMoneyBill,
     faArrowRight,
+    faReceipt,
 } from "@fortawesome/free-solid-svg-icons";
 import apiConfig from "../../config/apiConfig";
 import { apiBaseURL } from "../../constants";
@@ -30,6 +31,9 @@ const NonGstSalesCount = (props) => {
     const canOpenList =
         config && config.filter((item) => item === "manage_sale").length !== 0;
     const onClick = () => canOpenList && navigate("/app/non-gst-sales");
+    const canOpenPurchases =
+        config && config.filter((item) => item === "manage_purchase").length !== 0;
+    const onPurchaseClick = () => canOpenPurchases && navigate("/app/non-gst-purchases");
     const currency = frontSetting.value && frontSetting.value.currency_symbol;
     const amount = (value) => (value ? parseFloat(value).toFixed(2) : "0.00");
 
@@ -38,6 +42,11 @@ const NonGstSalesCount = (props) => {
         { title: "dashboard.non-gst.today-sales", value: counts.today_sales, icon: faCalendarDay, iconClass: "bg-yellow-300" },
         { title: "dashboard.non-gst.received", value: counts.all_received, icon: faMoneyBill, iconClass: "bg-yellow-300" },
         { title: "dashboard.non-gst.returns", value: counts.all_returns, icon: faArrowRight, iconClass: "bg-yellow-300" },
+    ];
+
+    const purchaseCards = [
+        { title: "dashboard.non-gst.purchases", value: counts.all_purchases, icon: faReceipt },
+        { title: "dashboard.non-gst.today-purchases", value: counts.today_purchases, icon: faCalendarDay },
     ];
 
     return (
@@ -53,6 +62,24 @@ const NonGstSalesCount = (props) => {
                             allConfigData={allConfigData}
                             className={`bg-warning ${canOpenList ? "cursor-pointer" : ""}`}
                             iconClass={card.iconClass}
+                            icon={<FontAwesomeIcon icon={card.icon} className="fs-1-xl text-white" />}
+                            currency={currency}
+                            value={amount(card.value)}
+                        />
+                    ))}
+                </Row>
+            </Col>
+            <Col className="col-12 mb-4">
+                <h4 className="mb-0">{getFormattedMessage("non-gst-purchases.title")}</h4>
+                <Row>
+                    {purchaseCards.map((card) => (
+                        <Widget
+                            key={card.title}
+                            title={getFormattedMessage(card.title)}
+                            onClick={onPurchaseClick}
+                            allConfigData={allConfigData}
+                            className={`bg-warning ${canOpenPurchases ? "cursor-pointer" : ""}`}
+                            iconClass="bg-yellow-300"
                             icon={<FontAwesomeIcon icon={card.icon} className="fs-1-xl text-white" />}
                             currency={currency}
                             value={amount(card.value)}

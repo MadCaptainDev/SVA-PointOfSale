@@ -74,10 +74,16 @@ class PurchaseRepository extends BaseRepository
                 }
             }
 
+            $isGst = ! isset($input['is_gst']) || filter_var($input['is_gst'], FILTER_VALIDATE_BOOLEAN);
+            if (! $isGst) {
+                $input = $this->withoutGst($input);
+            }
+
             $purchaseInputArray = Arr::only($input, [
                 'supplier_id', 'warehouse_id', 'date', 'tax_rate', 'tax_amount', 'discount', 'shipping', 'grand_total',
                 'received_amount', 'paid_amount', 'payment_type', 'notes', 'status',
             ]);
+            $purchaseInputArray['is_gst'] = $isGst;
 
             /** @var Purchase $purchase */
             $purchase = Purchase::create($purchaseInputArray);
@@ -176,7 +182,11 @@ class PurchaseRepository extends BaseRepository
             throw new UnprocessableEntityHttpException(__('messages.error.shipping_amount_not_be_greater'));
         }
 
-        $input['reference_code'] = getSettingValue('purchase_code').'_111'.$purchase->id;
+        $input['reference_code'] = $purchase->is_gst
+            ? getSettingValue('purchase_code').'_111'.$purchase->id
+            : Purchase::nextNonGstReference();
+        // The GST / Non-GST type is fixed when the purchase is created.
+        unset($input['is_gst']);
         $purchase->update($input);
 
         return $purchase;
@@ -195,6 +205,9 @@ class PurchaseRepository extends BaseRepository
                 }
             }
             $purchase = Purchase::findOrFail($id);
+            if (! $purchase->is_gst) {
+                $input = $this->withoutGst($input);
+            }
             $purchaseItemIds = PurchaseItem::wherePurchaseId($id)->pluck('id')->toArray();
             $purchaseItmOldIds = [];
             foreach ($input['purchase_items'] as $key => $purchaseItem) {
@@ -280,6 +293,21 @@ class PurchaseRepository extends BaseRepository
         $purchase->update($purchaseInputArray);
 
         return $purchase;
+    }
+
+    /**
+     * Non-GST purchase: no order tax and no item tax. Costs stay as entered.
+     */
+    public function withoutGst(array $input): array
+    {
+        $input['tax_rate'] = 0;
+        $input['tax_amount'] = 0;
+        foreach ($input['purchase_items'] ?? [] as $key => $purchaseItem) {
+            $input['purchase_items'][$key]['tax_value'] = 0;
+            $input['purchase_items'][$key]['tax_amount'] = 0;
+        }
+
+        return $input;
     }
 
     public function updateItem($purchaseItem, $warehouseId): bool

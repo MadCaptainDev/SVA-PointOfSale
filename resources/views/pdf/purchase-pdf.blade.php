@@ -48,6 +48,9 @@
         </td>
         <td align="center" style="vertical-align: bottom">
             <h2 style="color: dodgerblue;">{{ $purchase->reference_code }}</h2>
+            @if(!$purchase->is_gst)
+                <div style="font-weight: bold;">Non-GST Purchase</div>
+            @endif
         </td>
         <td width="30%" style="line-height: 5px;">
             <h4 class="fw-bold vi-bold-text">{{ getLoginUserLanguage() == 'cn' ? __('messages.pdf.date') : __('messages.pdf.date') }}: <span

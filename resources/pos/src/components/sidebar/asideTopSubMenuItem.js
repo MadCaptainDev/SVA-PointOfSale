@@ -222,6 +222,9 @@ const AsideTopSubMenuItem = (props) => {
                                             mainItems?.subPath?.purchasesSubPath
                                         ) ||
                                         location.pathname.includes(
+                                            mainItems?.subPath?.nonGstPurchasesSubPath
+                                        ) ||
+                                        location.pathname.includes(
                                             mainItems?.subPath
                                                 ?.purchaseReturnSubPath
                                         ) ||

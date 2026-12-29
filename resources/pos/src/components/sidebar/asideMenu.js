@@ -329,6 +329,9 @@ const AsideMenu = (props) => {
                                                     ?.purchasesSubPath ||
                                             location.pathname ===
                                                 mainItems?.subPath
+                                                    ?.nonGstPurchasesSubPath ||
+                                            location.pathname ===
+                                                mainItems?.subPath
                                                     ?.purchaseReturnSubPath ||
                                             location.pathname ===
                                                 mainItems?.subPath
