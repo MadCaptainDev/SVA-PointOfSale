@@ -91,7 +91,8 @@ class DashboardAPIController extends AppBaseController
 
     public function getRecentSales(): SaleCollection
     {
-        $recentSales = Sale::gst()->latest()->take(5)->get();
+        $recentSales = Sale::gst()->with(['customer', 'warehouse', 'saleItems'])->withSum('payments', 'amount')
+            ->latest()->take(5)->get();
         SaleResource::usingWithCollection();
 
         return new SaleCollection($recentSales);
@@ -99,11 +100,9 @@ class DashboardAPIController extends AppBaseController
 
     public function getTopSellingProducts(): JsonResponse
     {
-        $month = Carbon::now()->month;
-        $year = Carbon::now()->year;
+        // A date range (not whereMonth/whereYear) lets MySQL use the created_at index.
         $topSellings = Product::leftJoin('sale_items', 'products.id', '=', 'sale_items.product_id')
-            ->whereMonth('sale_items.created_at', $month)
-            ->whereYear('sale_items.created_at', $year)
+            ->whereBetween('sale_items.created_at', [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()])
             ->selectRaw('products.*, COALESCE(sum(sale_items.sub_total),0) grand_total')
             ->selectRaw('products.*, COALESCE(sum(sale_items.quantity),0) total_quantity')
             ->groupBy('products.id')
@@ -164,9 +163,8 @@ class DashboardAPIController extends AppBaseController
 
     public function getYearlyTopSelling(): JsonResponse
     {
-        $year = Carbon::now()->year;
         $topSellings = Product::leftJoin('sale_items', 'products.id', '=', 'sale_items.product_id')
-            ->whereYear('sale_items.created_at', $year)
+            ->whereBetween('sale_items.created_at', [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()])
             ->selectRaw('products.*, COALESCE(sum(sale_items.sub_total),0) grand_total')
             ->selectRaw('products.*, COALESCE(sum(sale_items.quantity),0) total_quantity')
             ->groupBy('products.id')
