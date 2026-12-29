@@ -41,6 +41,7 @@ use App\Http\Controllers\API\WarehouseAPIController;
 use App\Http\Controllers\API\VariationAPIController;
 use App\Http\Controllers\API\WidgetAPIController;
 use App\Http\Controllers\MailTemplateAPIController;
+use App\Http\Controllers\McpController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\ProductImportController;
 use App\Http\Controllers\ReportController;
@@ -53,6 +54,9 @@ use App\Http\Controllers\PurchaseExportController;
 //});
 
 
+
+// MCP endpoint for AI apps (read-only). It checks its own MCP token, see McpController.
+Route::match(['get', 'post', 'delete'], '/mcp', [McpController::class, 'handle'])->name('mcp');
 
 // Opened with window.open(), so the token comes from the SPA's authToken cookie.
 Route::middleware(['token.cookie', 'auth:sanctum'])->group(function () {
